@@ -1,0 +1,208 @@
+# Employee Leave Management System (Manajemen Izin Karyawan)
+
+A Laravel 12 web application for managing employee leave requests across departments, with Google Sheets integration, email notifications, and Excel export.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Google Sheets Integration**: Requires a Google Cloud service account JSON credentials file. You will need to:
+> 1. Create a Google Cloud project and enable the Sheets API
+> 2. Create a service account and download the JSON key
+> 3. Share your Google Sheet with the service account email
+> 4. Place the credentials file and configure the Sheet ID in `.env`
+>
+> The code will be ready, but won't work until you provide these credentials.
+
+> [!IMPORTANT]
+> **Email Notifications**: Requires SMTP configuration in `.env` (e.g., Gmail, Mailtrap, or company SMTP). The system will use Laravel's built-in mail system.
+
+> [!WARNING]
+> **Laravel 12 requires PHP 8.2+** and Composer installed on your system. Please ensure these are available.
+
+## Proposed Changes
+
+### Project Initialization
+
+#### [NEW] Laravel 12 Project
+- Initialize via `composer create-project laravel/laravel .`
+- Install dependencies:
+  - `laravel/breeze` for authentication scaffolding (Blade + Tailwind)
+  - `maatwebsite/excel` for Excel export
+  - `revolution/laravel-google-sheets` for Google Sheets integration
+
+---
+
+### Database Layer
+
+#### [NEW] `database/migrations/xxxx_create_departments_table.php`
+- Columns: `id`, `name`, `code`, `timestamps`
+
+#### [MODIFY] `database/migrations/xxxx_create_users_table.php`
+- Add columns: `nip`, `role` (enum: karyawan, admin), `department_id`, `position` (AMT 1/AMT 2/etc.)
+
+#### [NEW] `database/migrations/xxxx_create_leave_requests_table.php`
+- Columns: `id`, `user_id`, `jenis` (enum: izin, cuti, sakit), `tanggal_mulai`, `tanggal_selesai`, `alasan`, `file_surat`, `status` (enum: pending, approved, rejected), `approved_by`, `rejection_reason`, `timestamps`
+
+#### [NEW] `database/migrations/xxxx_create_activity_logs_table.php`
+- Columns: `id`, `user_id`, `leave_request_id`, `action`, `description`, `timestamps`
+
+#### [NEW] `database/seeders/DatabaseSeeder.php`
+- Seed departments (Operations, HR, Dispatch, etc.)
+- Seed admin users (Pengawas Utama, HR, Dispatcher, Pengawas Lapangan)
+- Seed sample karyawan
+
+---
+
+### Models
+
+#### [MODIFY] `app/Models/User.php`
+- Add relationships: `department()`, `leaveRequests()`, `approvedRequests()`
+- Add role helper methods: `isAdmin()`, `isKaryawan()`
+
+#### [NEW] `app/Models/Department.php`
+- Relationship: `users()`
+
+#### [NEW] `app/Models/LeaveRequest.php`
+- Relationships: `user()`, `approver()`
+- Scopes: `pending()`, `approved()`, `today()`
+
+#### [NEW] `app/Models/ActivityLog.php`
+- Relationships: `user()`, `leaveRequest()`
+
+---
+
+### Middleware & Auth
+
+#### [NEW] `app/Http/Middleware/RoleMiddleware.php`
+- Check user role for route access control
+
+#### [MODIFY] `routes/web.php`
+- Group routes by role (karyawan, admin)
+- Apply role middleware
+
+---
+
+### Controllers
+
+#### [NEW] `app/Http/Controllers/DashboardController.php`
+- `index()`: Role-based dashboard redirect
+
+#### [NEW] `app/Http/Controllers/Karyawan/LeaveRequestController.php`
+- `index()`: List own leave requests
+- `create()`: Show leave form
+- `store()`: Submit leave request with file upload & validation
+- `show()`: View request detail
+
+#### [NEW] `app/Http/Controllers/Admin/LeaveRequestController.php`
+- `index()`: List all requests with filters (date, department, type, status)
+- `show()`: View request detail
+- `approve()`: Approve request → trigger notification & Google Sheets sync
+- `reject()`: Reject request with reason → trigger notification
+
+#### [NEW] `app/Http/Controllers/Admin/DashboardController.php`
+- `index()`: Dashboard with today's leaves, stats, charts
+
+#### [NEW] `app/Http/Controllers/Admin/ExportController.php`
+- `export()`: Export filtered data to Excel
+
+---
+
+### Services
+
+#### [NEW] `app/Services/GoogleSheetsService.php`
+- `syncLeaveToSheet(LeaveRequest $request)`: On approval, find date row, find employee name in AMT 1/AMT 2, move to IZIN/SAKIT/CUTI column, apply color formatting
+- `findRowByDate($date)`: Search sheet by date
+- `findEmployeeColumn($row, $name)`: Find which column has the employee
+- `moveEmployee($row, $fromCol, $toCol, $name)`: Move name and clear source
+- `applyColor($row, $col, $type)`: Apply yellow (IZIN) or red (SAKIT) background
+
+#### [NEW] `app/Services/LeaveRequestService.php`
+- Business logic for creating, approving, rejecting leave requests
+- Orchestrates notifications and Google Sheets sync
+
+---
+
+### Notifications
+
+#### [NEW] `app/Notifications/LeaveRequestCreated.php`
+- Email notification sent to all admins when a new request is created
+
+#### [NEW] `app/Notifications/LeaveRequestStatusChanged.php`
+- Email notification sent to the employee and all admins when status changes
+
+---
+
+### Excel Export
+
+#### [NEW] `app/Exports/LeaveRequestExport.php`
+- Export leave requests based on filters
+- Column formatting matching the template structure
+
+---
+
+### Views (Blade + Tailwind CSS)
+
+#### Auth Views
+- [MODIFY] `resources/views/auth/login.blade.php` - Custom styled login
+- [MODIFY] `resources/views/auth/register.blade.php` - Custom styled register with department & NIP
+
+#### Layout
+- [NEW] `resources/views/layouts/app.blade.php` - Main layout with sidebar navigation
+
+#### Karyawan Views
+- [NEW] `resources/views/karyawan/dashboard.blade.php` - Employee dashboard
+- [NEW] `resources/views/karyawan/leave-requests/index.blade.php` - List requests
+- [NEW] `resources/views/karyawan/leave-requests/create.blade.php` - Create form
+- [NEW] `resources/views/karyawan/leave-requests/show.blade.php` - Detail view
+
+#### Admin Views
+- [NEW] `resources/views/admin/dashboard.blade.php` - Admin monitoring dashboard
+- [NEW] `resources/views/admin/leave-requests/index.blade.php` - All requests with filters
+- [NEW] `resources/views/admin/leave-requests/show.blade.php` - Detail with approve/reject
+
+#### Components
+- [NEW] `resources/views/components/status-badge.blade.php` - Status indicator
+- [NEW] `resources/views/components/stats-card.blade.php` - Dashboard stat card
+- [NEW] `resources/views/components/filter-bar.blade.php` - Filter controls
+
+---
+
+### Configuration
+
+#### [MODIFY] `.env`
+```
+GOOGLE_SHEETS_CREDENTIALS_PATH=storage/app/google-credentials.json
+GOOGLE_SHEET_ID=your-sheet-id-here
+
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
+```
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Run `php artisan migrate` to verify all migrations work
+- Run `php artisan db:seed` to verify seeders
+- Run `php artisan route:list` to verify all routes are registered
+
+### Browser Testing
+- Open the app in browser at `http://localhost:8000`
+- Test login flow for both karyawan and admin
+- Test leave request creation form
+- Test admin approval/rejection workflow
+- Test filtering on admin dashboard
+- Verify responsive design on different screen sizes
+
+### Manual Verification
+1. **Auth Flow**: Login as karyawan → verify redirect to employee dashboard. Login as admin → verify redirect to admin dashboard.
+2. **Leave Request**: As karyawan, submit a leave request with file upload → verify it appears with "Pending" status.
+3. **Admin Approval**: As admin, approve a request → verify status changes to "Approved".
+4. **Admin Rejection**: As admin, reject a request with reason → verify reason is saved and displayed.
+5. **Filters**: On admin dashboard, filter by date/department/type/status → verify correct results.
+6. **Export**: Click export button → verify Excel file downloads with correct data.
+7. **Google Sheets** (requires credentials): Approve a request → verify name moves in Google Sheet.
