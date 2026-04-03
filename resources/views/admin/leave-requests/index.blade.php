@@ -1,126 +1,170 @@
 @extends('layouts.dashboard')
 @section('title', 'Semua Pengajuan')
+@section('page-title', 'Daftar Pengajuan')
+@section('page-subtitle', 'Kelola seluruh pengajuan izin karyawan')
 
 @section('content')
-<div class="space-y-6">
-    <div class="flex items-center justify-between flex-wrap gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">Daftar Pengajuan Izin</h1>
-            <p class="text-gray-500 mt-1">Kelola semua pengajuan izin, cuti, dan sakit karyawan</p>
+<div style="display:flex; flex-direction:column; gap:20px;">
+
+    <!-- ─── Filter Card ─── -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title" style="display:flex; align-items:center; gap:8px;">
+                <svg class="w-4 h-4" style="color:#2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                Filter & Pencarian
+            </div>
+            <a href="{{ route('admin.export', request()->query()) }}" class="btn btn-green btn-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export Excel
+            </a>
         </div>
-        <a href="{{ route('admin.export', request()->query()) }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-green-600 text-white rounded-xl font-semibold hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Export Excel
-        </a>
-    </div>
+        <div class="card-body">
+            <form action="{{ route('admin.leave-requests.index') }}" method="GET">
+                <div style="display:grid; grid-template-columns: 2fr repeat(3, 1fr) 1fr 1fr auto; gap:12px; align-items:end;">
 
-    <!-- Filters -->
-    <div class="glass-card p-6">
-        <form action="{{ route('admin.leave-requests.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Cari</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama / NIP..."
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Status</label>
-                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
-                    <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Jenis</label>
-                <select name="jenis" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua</option>
-                    <option value="izin" {{ request('jenis') === 'izin' ? 'selected' : '' }}>Izin</option>
-                    <option value="cuti" {{ request('jenis') === 'cuti' ? 'selected' : '' }}>Cuti</option>
-                    <option value="sakit" {{ request('jenis') === 'sakit' ? 'selected' : '' }}>Sakit</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Departemen</label>
-                <select name="department_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua</option>
-                    @foreach($departments as $dept)
-                        <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 mb-1">Dari Tanggal</label>
-                <input type="date" name="date_from" value="{{ request('date_from') }}"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-            </div>
-            <div class="flex items-end gap-2">
-                <div class="flex-1">
-                    <label class="block text-xs font-semibold text-gray-500 mb-1">Sampai Tanggal</label>
-                    <input type="date" name="date_to" value="{{ request('date_to') }}"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <div>
+                        <label class="form-label">Cari Karyawan</label>
+                        <div style="position:relative;">
+                            <div style="position:absolute; left:12px; top:50%; transform:translateY(-50%); pointer-events:none;">
+                                <svg class="w-4 h-4" style="color:#94a3b8;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <input type="text" name="search" value="{{ request('search') }}"
+                                class="form-input" style="padding-left:36px;"
+                                placeholder="Nama atau NIP...">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-input" style="appearance:none; background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\"); background-repeat:no-repeat; background-position:right 10px center; background-size:16px; padding-right:32px;">
+                            <option value="">Semua Status</option>
+                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>⏳ Pending</option>
+                            <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>✅ Disetujui</option>
+                            <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>❌ Ditolak</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Jenis</label>
+                        <select name="jenis" class="form-input" style="appearance:none; background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\"); background-repeat:no-repeat; background-position:right 10px center; background-size:16px; padding-right:32px;">
+                            <option value="">Semua Jenis</option>
+                            <option value="izin" {{ request('jenis') === 'izin' ? 'selected' : '' }}>📋 Izin</option>
+                            <option value="cuti" {{ request('jenis') === 'cuti' ? 'selected' : '' }}>🏖️ Cuti</option>
+                            <option value="sakit" {{ request('jenis') === 'sakit' ? 'selected' : '' }}>🏥 Sakit</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Departemen</label>
+                        <select name="department_id" class="form-input" style="appearance:none; background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E\"); background-repeat:no-repeat; background-position:right 10px center; background-size:16px; padding-right:32px;">
+                            <option value="">Semua Dept.</option>
+                            @foreach($departments as $dept)
+                                <option value="{{ $dept->id }}" {{ request('department_id') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Dari</label>
+                        <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-input">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Sampai</label>
+                        <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-input">
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn btn-blue">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                            </svg>
+                            Filter
+                        </button>
+                        @if(request()->hasAny(['search','status','jenis','department_id','date_from','date_to']))
+                            <a href="{{ route('admin.leave-requests.index') }}" class="btn btn-outline">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </a>
+                        @endif
+                    </div>
                 </div>
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors whitespace-nowrap">
-                    Filter
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 
-    <!-- Table -->
-    <div class="glass-card overflow-hidden">
+    <!-- ─── Table ─── -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Hasil Pencarian</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                    Menampilkan {{ $leaveRequests->firstItem() ?? 0 }}–{{ $leaveRequests->lastItem() ?? 0 }} dari {{ $leaveRequests->total() }} data
+                </div>
+            </div>
+        </div>
+
         @if($leaveRequests->isEmpty())
-            <div class="text-center py-16">
-                <svg class="w-20 h-20 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <p class="text-gray-500 text-lg">Tidak ada data yang ditemukan</p>
+            <div style="text-align:center; padding:60px 20px; color:var(--text-muted);">
+                <svg class="w-16 h-16 mx-auto mb-4" style="color:#e2e8f0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <p style="font-size:15px; font-weight:600; margin-bottom:6px;">Tidak ada data ditemukan</p>
+                <p style="font-size:13px;">Coba ubah filter pencarian Anda</p>
             </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-gray-50/80">
+            <div style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Karyawan</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Departemen</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jenis</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                            <th>Karyawan</th>
+                            <th>Departemen / Posisi</th>
+                            <th>Jenis</th>
+                            <th>Tanggal</th>
+                            <th>Durasi</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($leaveRequests as $request)
-                        <tr class="hover:bg-blue-50/30 transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                                        {{ strtoupper(substr($request->user->name, 0, 2)) }}
+                    <tbody>
+                        @foreach($leaveRequests as $req)
+                        <tr>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div class="avatar" style="background: linear-gradient(135deg, #1e4db7, #7c3aed);">
+                                        {{ strtoupper(substr($req->user->name, 0, 2)) }}
                                     </div>
                                     <div>
-                                        <p class="text-sm font-medium text-gray-800">{{ $request->user->name }}</p>
-                                        <p class="text-xs text-gray-400">{{ $request->user->nip }} • {{ $request->user->position ?? '-' }}</p>
+                                        <div style="font-weight:600;">{{ $req->user->name }}</div>
+                                        <div style="font-size:12px; color:var(--text-muted); font-family:'DM Mono',monospace;">{{ $req->user->nip }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-6 text-sm text-gray-600">{{ $request->user->department?->name ?? '-' }}</td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ $request->jenis === 'izin' ? 'bg-blue-100 text-blue-700' : ($request->jenis === 'sakit' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700') }}">
-                                    {{ $request->jenis_label }}
+                            <td>
+                                <div style="font-size:13px;">{{ $req->user->department?->name ?? '—' }}</div>
+                                <div style="font-size:12px; color:var(--text-muted);">{{ $req->user->position ?? '—' }}</div>
+                            </td>
+                            <td><span class="badge badge-{{ $req->jenis }}">{{ $req->jenis_label }}</span></td>
+                            <td style="font-size:13px;">
+                                <div>{{ $req->tanggal_mulai->format('d M Y') }}</div>
+                                <div style="color:var(--text-muted);">s/d {{ $req->tanggal_selesai->format('d M Y') }}</div>
+                            </td>
+                            <td>
+                                <span style="font-size:13px; font-weight:600; color:var(--text-secondary);">
+                                    {{ $req->tanggal_mulai->diffInDays($req->tanggal_selesai) + 1 }} hari
                                 </span>
                             </td>
-                            <td class="py-4 px-6 text-sm text-gray-600">
-                                {{ $request->tanggal_mulai->format('d/m/Y') }} - {{ $request->tanggal_selesai->format('d/m/Y') }}
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ $request->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($request->status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
-                                    ● {{ ucfirst($request->status) }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <a href="{{ route('admin.leave-requests.show', $request) }}" class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm font-medium">
-                                    Detail
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            <td><span class="badge badge-{{ $req->status }}">{{ ucfirst($req->status) }}</span></td>
+                            <td style="text-align:right;">
+                                <a href="{{ route('admin.leave-requests.show', $req) }}" class="btn btn-outline btn-sm">
+                                    Detail →
                                 </a>
                             </td>
                         </tr>
@@ -129,10 +173,21 @@
                 </table>
             </div>
 
-            <div class="p-4 border-t border-gray-100">
+            @if($leaveRequests->hasPages())
+            <div style="padding:16px 20px; border-top:1px solid var(--border);">
                 {{ $leaveRequests->withQueryString()->links() }}
             </div>
+            @endif
         @endif
     </div>
 </div>
+
+<style>
+@media (max-width: 900px) {
+    .filter-grid { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 600px) {
+    .filter-grid { grid-template-columns: 1fr !important; }
+}
+</style>
 @endsection

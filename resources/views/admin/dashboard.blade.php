@@ -1,167 +1,222 @@
 @extends('layouts.dashboard')
-@section('title', 'Admin Dashboard')
+@section('title', 'Dashboard Admin')
+@section('page-title', 'Dashboard')
+@section('page-subtitle', 'Monitoring pengajuan izin karyawan')
 
 @section('content')
-<div class="space-y-8">
-    <!-- Header -->
-    <div>
-        <h1 class="text-3xl font-bold text-gray-800">Dashboard Admin</h1>
-        <p class="text-gray-500 mt-1">Monitoring pengajuan izin karyawan secara real-time</p>
-    </div>
+<div style="display:flex; flex-direction:column; gap:24px;">
 
-    <!-- Stats Grid -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-        <div class="stat-card bg-gradient-to-br from-blue-500 to-blue-600">
-            <div class="relative">
-                <p class="text-blue-100 text-sm font-medium">Total Pengajuan</p>
-                <p class="text-3xl font-bold mt-2">{{ $totalRequests }}</p>
+    <!-- ─── Stat Cards ─── -->
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#eff6ff;">
+                <svg class="w-6 h-6" style="color:#2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">{{ $totalRequests }}</div>
+                <div class="stat-label">Total Pengajuan</div>
+                <div class="stat-trend" style="color:#2563eb;">Semua periode</div>
             </div>
         </div>
-        <div class="stat-card bg-gradient-to-br from-amber-400 to-orange-500">
-            <div class="relative">
-                <p class="text-amber-100 text-sm font-medium">Menunggu Persetujuan</p>
-                <p class="text-3xl font-bold mt-2">{{ $totalPending }}</p>
-            </div>
-        </div>
-        <div class="stat-card bg-gradient-to-br from-emerald-500 to-green-600">
-            <div class="relative">
-                <p class="text-emerald-100 text-sm font-medium">Disetujui</p>
-                <p class="text-3xl font-bold mt-2">{{ $totalApproved }}</p>
-            </div>
-        </div>
-        <div class="stat-card bg-gradient-to-br from-rose-500 to-red-600">
-            <div class="relative">
-                <p class="text-rose-100 text-sm font-medium">Ditolak</p>
-                <p class="text-3xl font-bold mt-2">{{ $totalRejected }}</p>
-            </div>
-        </div>
-    </div>
 
-    <!-- Monthly Stats -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="glass-card p-6">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center"><span class="text-xl">📋</span></div>
-                <div>
-                    <p class="text-sm text-gray-500">Izin Bulan Ini</p>
-                    <p class="text-2xl font-bold text-gray-800">{{ $monthlyStats['izin'] ?? 0 }}</p>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#fffbeb;">
+                <svg class="w-6 h-6" style="color:#d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">{{ $totalPending }}</div>
+                <div class="stat-label">Menunggu Persetujuan</div>
+                <div class="stat-trend" style="color:#d97706;">Perlu ditindaklanjuti</div>
             </div>
         </div>
-        <div class="glass-card p-6">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center"><span class="text-xl">🏥</span></div>
-                <div>
-                    <p class="text-sm text-gray-500">Sakit Bulan Ini</p>
-                    <p class="text-2xl font-bold text-gray-800">{{ $monthlyStats['sakit'] ?? 0 }}</p>
-                </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#f0fdf4;">
+                <svg class="w-6 h-6" style="color:#10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">{{ $totalApproved }}</div>
+                <div class="stat-label">Disetujui</div>
+                <div class="stat-trend" style="color:#10b981;">Pengajuan diterima</div>
             </div>
         </div>
-        <div class="glass-card p-6">
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center"><span class="text-xl">🏖️</span></div>
-                <div>
-                    <p class="text-sm text-gray-500">Cuti Bulan Ini</p>
-                    <p class="text-2xl font-bold text-gray-800">{{ $monthlyStats['cuti'] ?? 0 }}</p>
-                </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrap" style="background:#fef2f2;">
+                <svg class="w-6 h-6" style="color:#ef4444;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">{{ $totalRejected }}</div>
+                <div class="stat-label">Ditolak</div>
+                <div class="stat-trend" style="color:#ef4444;">Pengajuan ditolak</div>
             </div>
         </div>
     </div>
 
-    <!-- Today's Leaves -->
-    <div class="glass-card p-6">
-        <div class="flex items-center justify-between mb-6">
-            <div class="flex items-center gap-3">
-                <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
-                <h2 class="text-xl font-bold text-gray-800">Karyawan Izin Hari Ini</h2>
-            </div>
-            <span class="text-sm text-gray-500">{{ now()->format('d F Y') }}</span>
-        </div>
+    <!-- ─── Monthly Stats + Today's Leave ─── -->
+    <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px;">
 
-        @if($todayLeaves->isEmpty())
-            <div class="text-center py-8">
-                <p class="text-gray-400 text-lg">✅ Tidak ada karyawan yang izin hari ini</p>
+        <!-- Monthly breakdown -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Bulan Ini</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">{{ now()->format('F Y') }}</div>
+                </div>
             </div>
-        @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                @foreach($todayLeaves as $leave)
-                <div class="p-4 rounded-xl border {{ $leave->jenis === 'izin' ? 'border-blue-200 bg-blue-50/50' : ($leave->jenis === 'sakit' ? 'border-red-200 bg-red-50/50' : 'border-purple-200 bg-purple-50/50') }}">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-br {{ $leave->jenis === 'izin' ? 'from-blue-400 to-blue-600' : ($leave->jenis === 'sakit' ? 'from-red-400 to-red-600' : 'from-purple-400 to-purple-600') }} flex items-center justify-center text-white text-xs font-bold">
-                            {{ strtoupper(substr($leave->user->name, 0, 2)) }}
-                        </div>
-                        <div>
-                            <p class="font-semibold text-gray-800 text-sm">{{ $leave->user->name }}</p>
-                            <p class="text-xs text-gray-500">{{ $leave->user->department?->name ?? '-' }} • {{ $leave->user->position ?? '-' }}</p>
-                        </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+                <!-- Izin -->
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#eff6ff; border-radius:10px; border:1px solid #bfdbfe;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:8px; height:8px; border-radius:50%; background:#2563eb;"></div>
+                        <span style="font-size:13.5px; font-weight:600; color:#1e40af;">Izin</span>
                     </div>
-                    <div class="mt-3 flex items-center justify-between">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
-                            {{ $leave->jenis === 'izin' ? 'bg-blue-100 text-blue-700' : ($leave->jenis === 'sakit' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700') }}">
-                            {{ $leave->jenis_label }}
-                        </span>
-                        <span class="text-xs text-gray-400">s/d {{ $leave->tanggal_selesai->format('d/m/Y') }}</span>
-                    </div>
+                    <span style="font-size:20px; font-weight:800; color:#1e40af;">{{ $monthlyStats['izin'] ?? 0 }}</span>
                 </div>
-                @endforeach
+                <!-- Sakit -->
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#fef2f2; border-radius:10px; border:1px solid #fecaca;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:8px; height:8px; border-radius:50%; background:#ef4444;"></div>
+                        <span style="font-size:13.5px; font-weight:600; color:#991b1b;">Sakit</span>
+                    </div>
+                    <span style="font-size:20px; font-weight:800; color:#991b1b;">{{ $monthlyStats['sakit'] ?? 0 }}</span>
+                </div>
+                <!-- Cuti -->
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#ede9fe; border-radius:10px; border:1px solid #ddd6fe;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:8px; height:8px; border-radius:50%; background:#7c3aed;"></div>
+                        <span style="font-size:13.5px; font-weight:600; color:#5b21b6;">Cuti</span>
+                    </div>
+                    <span style="font-size:20px; font-weight:800; color:#5b21b6;">{{ $monthlyStats['cuti'] ?? 0 }}</span>
+                </div>
             </div>
-        @endif
+        </div>
+
+        <!-- Today's leaves -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title" style="display:flex; align-items:center; gap:8px;">
+                        <span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block; animation: pulse 2s infinite;"></span>
+                        Karyawan Izin Hari Ini
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">{{ now()->translatedFormat('l, d F Y') }}</div>
+                </div>
+            </div>
+            <div class="card-body">
+                @if($todayLeaves->isEmpty())
+                    <div style="text-align:center; padding:32px 0; color:var(--text-muted);">
+                        <svg class="w-12 h-12 mx-auto mb-3" style="color:#cbd5e1;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <p style="font-size:14px; font-weight:500;">Tidak ada karyawan yang izin hari ini</p>
+                        <p style="font-size:12.5px; margin-top:4px;">Semua karyawan hadir</p>
+                    </div>
+                @else
+                    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px;">
+                        @foreach($todayLeaves as $leave)
+                        <div style="padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:#fafafa; display:flex; align-items:center; gap:10px;">
+                            <div class="avatar" style="background: linear-gradient(135deg, #{{ substr(md5($leave->user->name), 0, 6) }}, #1e4db7); font-size:12px;">
+                                {{ strtoupper(substr($leave->user->name, 0, 2)) }}
+                            </div>
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-size:13px; font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ $leave->user->name }}</div>
+                                <div style="margin-top:3px;">
+                                    <span class="badge badge-{{ $leave->jenis }}">{{ $leave->jenis_label }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
     </div>
 
-    <!-- Recent Requests -->
-    <div class="glass-card overflow-hidden">
-        <div class="flex items-center justify-between p-6 pb-0">
-            <h2 class="text-xl font-bold text-gray-800">Pengajuan Terbaru</h2>
-            <a href="{{ route('admin.leave-requests.index') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">Lihat Semua →</a>
+    <!-- ─── Recent Requests Table ─── -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Pengajuan Terbaru</div>
+            <a href="{{ route('admin.leave-requests.index') }}" class="btn btn-outline btn-sm">
+                Lihat Semua
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
         </div>
-        <div class="overflow-x-auto p-6">
-            <table class="w-full">
+        <div style="overflow-x:auto;">
+            <table class="data-table">
                 <thead>
-                    <tr class="border-b border-gray-200">
-                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Karyawan</th>
-                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jenis</th>
-                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
+                    <tr>
+                        <th>Karyawan</th>
+                        <th>Departemen</th>
+                        <th>Jenis</th>
+                        <th>Tanggal Mulai</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach($recentRequests as $request)
-                    <tr class="hover:bg-blue-50/30 transition-colors">
-                        <td class="py-4 px-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold">
-                                    {{ strtoupper(substr($request->user->name, 0, 2)) }}
+                <tbody>
+                    @forelse($recentRequests as $req)
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div class="avatar" style="background: linear-gradient(135deg, #1e4db7, #7c3aed);">
+                                    {{ strtoupper(substr($req->user->name, 0, 2)) }}
                                 </div>
                                 <div>
-                                    <p class="text-sm font-medium text-gray-800">{{ $request->user->name }}</p>
-                                    <p class="text-xs text-gray-400">{{ $request->user->nip }}</p>
+                                    <div style="font-weight:600; font-size:13.5px;">{{ $req->user->name }}</div>
+                                    <div style="font-size:12px; color:var(--text-muted); font-family:'DM Mono',monospace;">{{ $req->user->nip }}</div>
                                 </div>
                             </div>
                         </td>
-                        <td class="py-4 px-4">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                {{ $request->jenis === 'izin' ? 'bg-blue-100 text-blue-700' : ($request->jenis === 'sakit' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700') }}">
-                                {{ $request->jenis_label }}
+                        <td style="color:var(--text-secondary);">{{ $req->user->department?->name ?? '—' }}</td>
+                        <td><span class="badge badge-{{ $req->jenis }}">{{ $req->jenis_label }}</span></td>
+                        <td style="color:var(--text-secondary); font-size:13px;">{{ $req->tanggal_mulai->format('d M Y') }}</td>
+                        <td>
+                            <span class="badge badge-{{ $req->status }}">
+                                {{ ucfirst($req->status) }}
                             </span>
                         </td>
-                        <td class="py-4 px-4 text-sm text-gray-600">
-                            {{ $request->tanggal_mulai->format('d/m/Y') }}
-                        </td>
-                        <td class="py-4 px-4">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                {{ $request->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($request->status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
-                                ● {{ ucfirst($request->status) }}
-                            </span>
-                        </td>
-                        <td class="py-4 px-4">
-                            <a href="{{ route('admin.leave-requests.show', $request) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Detail</a>
+                        <td>
+                            <a href="{{ route('admin.leave-requests.show', $req) }}" class="btn btn-outline btn-sm">
+                                Detail
+                            </a>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);">
+                            Belum ada pengajuan
+                        </td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
     </div>
+
 </div>
+
+<style>
+    @media (max-width: 900px) {
+        .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        .middle-grid { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 500px) {
+        .stat-grid { grid-template-columns: 1fr !important; }
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+</style>
 @endsection

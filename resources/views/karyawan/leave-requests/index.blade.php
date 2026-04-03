@@ -1,71 +1,88 @@
 @extends('layouts.dashboard')
 @section('title', 'Riwayat Pengajuan')
+@section('page-title', 'Riwayat Pengajuan')
+@section('page-subtitle', 'Semua pengajuan izin yang pernah Anda buat')
 
 @section('content')
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-800">Riwayat Pengajuan</h1>
-            <p class="text-gray-500 mt-1">Daftar semua pengajuan izin, cuti, dan sakit Anda</p>
+<div style="display:flex; flex-direction:column; gap:20px;">
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Daftar Pengajuan</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Total {{ $leaveRequests->total() }} pengajuan</div>
+            </div>
+            <a href="{{ route('karyawan.leave-requests.create') }}" class="btn btn-blue btn-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Buat Pengajuan
+            </a>
         </div>
-        <a href="{{ route('karyawan.leave-requests.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Buat Pengajuan
-        </a>
-    </div>
 
-    <div class="glass-card overflow-hidden">
         @if($leaveRequests->isEmpty())
-            <div class="text-center py-16">
-                <svg class="w-20 h-20 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <p class="text-gray-500 text-lg">Belum ada pengajuan</p>
-                <a href="{{ route('karyawan.leave-requests.create') }}" class="inline-block mt-4 text-blue-600 hover:text-blue-800 font-semibold">Buat pengajuan pertama →</a>
-            </div>
+        <div style="text-align:center; padding:60px 20px; color:var(--text-muted);">
+            <svg class="w-16 h-16 mx-auto mb-4" style="color:#e2e8f0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p style="font-size:15px; font-weight:600; margin-bottom:6px;">Belum ada pengajuan</p>
+            <p style="font-size:13px; margin-bottom:16px;">Buat pengajuan izin pertama Anda</p>
+            <a href="{{ route('karyawan.leave-requests.create') }}" class="btn btn-blue btn-sm" style="display:inline-flex;">
+                Buat Pengajuan
+            </a>
+        </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-gray-50/80">
-                        <tr>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">No</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jenis</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Alasan</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($leaveRequests as $index => $request)
-                        <tr class="hover:bg-blue-50/30 transition-colors">
-                            <td class="py-4 px-6 text-sm text-gray-600">{{ $leaveRequests->firstItem() + $index }}</td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ $request->jenis === 'izin' ? 'bg-blue-100 text-blue-700' : ($request->jenis === 'sakit' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700') }}">
-                                    {{ $request->jenis_label }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 text-sm text-gray-600">
-                                {{ $request->tanggal_mulai->format('d/m/Y') }} - {{ $request->tanggal_selesai->format('d/m/Y') }}
-                            </td>
-                            <td class="py-4 px-6 text-sm text-gray-600 max-w-xs truncate">{{ $request->alasan }}</td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                                    {{ $request->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : ($request->status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') }}">
-                                    ● {{ ucfirst($request->status) }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <a href="{{ route('karyawan.leave-requests.show', $request) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline">Detail</a>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Jenis</th>
+                        <th>Tanggal</th>
+                        <th>Durasi</th>
+                        <th>Alasan</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($leaveRequests as $index => $req)
+                    <tr>
+                        <td style="color:var(--text-muted); font-size:13px; font-family:'DM Mono',monospace;">
+                            {{ $leaveRequests->firstItem() + $index }}
+                        </td>
+                        <td><span class="badge badge-{{ $req->jenis }}">{{ $req->jenis_label }}</span></td>
+                        <td style="font-size:13px;">
+                            <div>{{ $req->tanggal_mulai->format('d M Y') }}</div>
+                            <div style="color:var(--text-muted);">s/d {{ $req->tanggal_selesai->format('d M Y') }}</div>
+                        </td>
+                        <td style="font-size:13px; font-weight:600; color:var(--text-secondary);">
+                            {{ $req->tanggal_mulai->diffInDays($req->tanggal_selesai) + 1 }} hari
+                        </td>
+                        <td style="font-size:13px; max-width:220px;">
+                            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-secondary);">
+                                {{ $req->alasan }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ $req->status }}">{{ ucfirst($req->status) }}</span>
+                        </td>
+                        <td style="text-align:right;">
+                            <a href="{{ route('karyawan.leave-requests.show', $req) }}" class="btn btn-outline btn-sm">
+                                Detail →
+                            </a>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-            <div class="p-4 border-t border-gray-100">
-                {{ $leaveRequests->links() }}
-            </div>
+        @if($leaveRequests->hasPages())
+        <div style="padding:16px 20px; border-top:1px solid var(--border);">
+            {{ $leaveRequests->links() }}
+        </div>
+        @endif
         @endif
     </div>
 </div>

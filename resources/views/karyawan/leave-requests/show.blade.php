@@ -1,105 +1,125 @@
 @extends('layouts.dashboard')
 @section('title', 'Detail Pengajuan')
+@section('page-title', 'Detail Pengajuan')
+@section('page-subtitle', 'Status dan informasi pengajuan izin Anda')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
-    <a href="{{ route('karyawan.leave-requests.index') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">← Kembali ke Daftar</a>
+<div style="max-width:780px; display:flex; flex-direction:column; gap:20px;">
+
+    <!-- Back -->
+    <a href="{{ route('karyawan.leave-requests.index') }}" style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:var(--text-secondary); text-decoration:none; transition:color 0.15s;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='var(--text-secondary)'">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Kembali ke Riwayat
+    </a>
 
     <!-- Status Banner -->
-    <div class="rounded-2xl p-6 {{ $leaveRequest->status === 'pending' ? 'bg-yellow-50 border border-yellow-200' : ($leaveRequest->status === 'approved' ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200') }}">
-        <div class="flex items-center gap-3">
-            @if($leaveRequest->status === 'pending')
-                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center"><span class="text-2xl">⏳</span></div>
-            @elseif($leaveRequest->status === 'approved')
-                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center"><span class="text-2xl">✅</span></div>
-            @else
-                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center"><span class="text-2xl">❌</span></div>
-            @endif
+    @if($leaveRequest->status === 'pending')
+    <div style="padding:20px 24px; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; border-left:5px solid #f59e0b; display:flex; align-items:center; gap:14px;">
+        <div style="width:42px; height:42px; background:#fef3c7; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:20px;">⏳</div>
+        <div>
+            <p style="font-size:14px; font-weight:700; color:#92400e;">Menunggu Persetujuan</p>
+            <p style="font-size:13px; color:#b45309; margin-top:2px;">Pengajuan Anda sedang dalam proses review oleh admin. Harap tunggu notifikasi lebih lanjut.</p>
+        </div>
+    </div>
+    @elseif($leaveRequest->status === 'approved')
+    <div style="padding:20px 24px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:14px; border-left:5px solid #10b981; display:flex; align-items:center; gap:14px;">
+        <div style="width:42px; height:42px; background:#dcfce7; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:20px;">✅</div>
+        <div>
+            <p style="font-size:14px; font-weight:700; color:#166534;">Pengajuan Disetujui!</p>
+            <p style="font-size:13px; color:#15803d; margin-top:2px;">Pengajuan Anda telah disetujui oleh <strong>{{ $leaveRequest->approver?->name ?? '—' }}</strong>.</p>
+        </div>
+    </div>
+    @else
+    <div style="padding:20px 24px; background:#fef2f2; border:1px solid #fecaca; border-radius:14px; border-left:5px solid #ef4444;">
+        <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:42px; height:42px; background:#fee2e2; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:20px;">❌</div>
             <div>
-                <h2 class="text-lg font-bold {{ $leaveRequest->status === 'pending' ? 'text-yellow-800' : ($leaveRequest->status === 'approved' ? 'text-green-800' : 'text-red-800') }}">
-                    Status: {{ ucfirst($leaveRequest->status) }}
-                </h2>
-                @if($leaveRequest->approver)
-                    <p class="text-sm {{ $leaveRequest->status === 'approved' ? 'text-green-600' : 'text-red-600' }}">
-                        Diproses oleh: {{ $leaveRequest->approver->name }}
-                    </p>
+                <p style="font-size:14px; font-weight:700; color:#991b1b;">Pengajuan Ditolak</p>
+                <p style="font-size:13px; color:#b91c1c; margin-top:2px;">Ditolak oleh <strong>{{ $leaveRequest->approver?->name ?? '—' }}</strong></p>
+                @if($leaveRequest->rejection_reason)
+                <div style="margin-top:10px; padding:10px 14px; background:rgba(255,255,255,0.6); border-radius:8px; border:1px solid #fecaca;">
+                    <p style="font-size:12px; font-weight:700; color:#991b1b; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Alasan Penolakan</p>
+                    <p style="font-size:13px; color:#b91c1c;">{{ $leaveRequest->rejection_reason }}</p>
+                </div>
                 @endif
             </div>
         </div>
-        @if($leaveRequest->rejection_reason)
-            <div class="mt-4 p-3 bg-white/60 rounded-xl">
-                <p class="text-sm font-semibold text-red-700 mb-1">Alasan Penolakan:</p>
-                <p class="text-sm text-red-600">{{ $leaveRequest->rejection_reason }}</p>
-            </div>
-        @endif
     </div>
+    @endif
 
-    <!-- Detail Card -->
-    <div class="glass-card p-6">
-        <h3 class="text-lg font-bold text-gray-800 mb-4">Detail Pengajuan</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Nama</p>
-                <p class="text-sm font-medium text-gray-800">{{ $leaveRequest->user->name }}</p>
+    <!-- Detail Info -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Detail Pengajuan</div>
+            <span class="badge badge-{{ $leaveRequest->jenis }}">{{ $leaveRequest->jenis_label }}</span>
+        </div>
+        <div class="card-body">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                <div>
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:5px;">Tanggal Pengajuan</p>
+                    <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->created_at->format('d F Y, H:i') }} WIB</p>
+                </div>
+                <div>
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:5px;">Durasi</p>
+                    <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->tanggal_mulai->diffInDays($leaveRequest->tanggal_selesai) + 1 }} hari</p>
+                </div>
+                <div>
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:5px;">Tanggal Mulai</p>
+                    <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->tanggal_mulai->translatedFormat('l, d F Y') }}</p>
+                </div>
+                <div>
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:5px;">Tanggal Selesai</p>
+                    <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->tanggal_selesai->translatedFormat('l, d F Y') }}</p>
+                </div>
+                <div style="grid-column:span 2;">
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:6px;">Alasan</p>
+                    <div style="padding:12px 16px; background:#f8fafc; border-radius:9px; border:1px solid var(--border); font-size:13.5px; line-height:1.7; color:var(--text-primary);">
+                        {{ $leaveRequest->alasan }}
+                    </div>
+                </div>
+                @if($leaveRequest->file_surat)
+                <div style="grid-column:span 2;">
+                    <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:6px;">File Surat</p>
+                    <a href="{{ asset('storage/' . $leaveRequest->file_surat) }}" target="_blank" class="btn btn-outline btn-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        Lihat File Surat
+                    </a>
+                </div>
+                @endif
             </div>
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">NIP</p>
-                <p class="text-sm font-medium text-gray-800">{{ $leaveRequest->user->nip }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Departemen</p>
-                <p class="text-sm font-medium text-gray-800">{{ $leaveRequest->user->department?->name ?? '-' }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Jenis</p>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
-                    {{ $leaveRequest->jenis === 'izin' ? 'bg-blue-100 text-blue-700' : ($leaveRequest->jenis === 'sakit' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700') }}">
-                    {{ $leaveRequest->jenis_label }}
-                </span>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Tanggal Mulai</p>
-                <p class="text-sm font-medium text-gray-800">{{ $leaveRequest->tanggal_mulai->format('d F Y') }}</p>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Tanggal Selesai</p>
-                <p class="text-sm font-medium text-gray-800">{{ $leaveRequest->tanggal_selesai->format('d F Y') }}</p>
-            </div>
-            <div class="md:col-span-2">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Alasan</p>
-                <p class="text-sm text-gray-800">{{ $leaveRequest->alasan }}</p>
-            </div>
-            @if($leaveRequest->file_surat)
-            <div class="md:col-span-2">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">File Surat</p>
-                <a href="{{ asset('storage/' . $leaveRequest->file_surat) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl text-sm font-medium hover:bg-blue-100 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    Lihat File
-                </a>
-            </div>
-            @endif
         </div>
     </div>
 
-    <!-- Activity Log -->
+    <!-- Activity -->
     @if($leaveRequest->activityLogs->isNotEmpty())
-    <div class="glass-card p-6">
-        <h3 class="text-lg font-bold text-gray-800 mb-4">Riwayat Aktivitas</h3>
-        <div class="space-y-4">
-            @foreach($leaveRequest->activityLogs->sortByDesc('created_at') as $log)
-            <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs
-                    {{ $log->action === 'created' ? 'bg-blue-100 text-blue-600' : ($log->action === 'approved' ? 'bg-green-100 text-green-600' : ($log->action === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600')) }}">
-                    {{ $log->action === 'created' ? '📝' : ($log->action === 'approved' ? '✅' : ($log->action === 'rejected' ? '❌' : '📊')) }}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Riwayat Aktivitas</div>
+        </div>
+        <div class="card-body">
+            <div style="position:relative; padding-left:24px;">
+                <div style="position:absolute; left:9px; top:4px; bottom:4px; width:1px; background:var(--border);"></div>
+                @foreach($leaveRequest->activityLogs->sortByDesc('created_at') as $log)
+                <div style="position:relative; margin-bottom:18px;">
+                    <div style="position:absolute; left:-15px; top:3px; width:10px; height:10px; border-radius:50%;
+                        background:{{ $log->action === 'approved' ? '#10b981' : ($log->action === 'rejected' ? '#ef4444' : ($log->action === 'created' ? '#2563eb' : '#94a3b8')) }};
+                        box-shadow: 0 0 0 3px {{ $log->action === 'approved' ? '#dcfce7' : ($log->action === 'rejected' ? '#fee2e2' : ($log->action === 'created' ? '#dbeafe' : '#f1f5f9')) }};
+                        border: 2px solid #fff;"></div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                        <p style="font-size:13.5px; color:var(--text-primary);">{{ $log->description }}</p>
+                        <span style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; font-family:'DM Mono',monospace;">{{ $log->created_at->format('d/m H:i') }}</span>
+                    </div>
                 </div>
-                <div>
-                    <p class="text-sm text-gray-800">{{ $log->description }}</p>
-                    <p class="text-xs text-gray-400 mt-1">{{ $log->created_at->format('d/m/Y H:i') }}</p>
-                </div>
+                @endforeach
             </div>
-            @endforeach
         </div>
     </div>
     @endif
+
 </div>
 @endsection
