@@ -219,7 +219,7 @@
 
             <div class="form-card overflow-hidden">
                 <div class="pertamina-stripe"></div>
-                <div class="p-8">
+                <div class="p-5 sm:p-8">
                     {{ $slot }}
                 </div>
             </div>

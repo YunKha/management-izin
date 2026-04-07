@@ -7,15 +7,15 @@
 <div style="max-width:700px; display:flex; flex-direction:column; gap:20px;">
 
     <!-- ─── Profile Header Card ─── -->
-    <div style="background:linear-gradient(135deg,#0f1f3d 0%,#1e4db7 100%); border-radius:16px; padding:28px 32px; display:flex; align-items:center; gap:20px; position:relative; overflow:hidden;">
+    <div class="profile-header" style="background:linear-gradient(135deg,#0f1f3d 0%,#1e4db7 100%); border-radius:16px; padding:28px 32px; display:flex; align-items:center; gap:20px; position:relative; overflow:hidden;">
         <div style="position:absolute; top:-30px; right:-30px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.05);"></div>
-        <div style="width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,#f59e0b,#ef4444); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#fff; flex-shrink:0; position:relative; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+        <div class="profile-avatar" style="width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,#f59e0b,#ef4444); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; color:#fff; flex-shrink:0; position:relative; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
             {{ strtoupper(substr($user->name, 0, 2)) }}
         </div>
         <div style="position:relative;">
             <h2 style="font-size:22px; font-weight:800; color:#fff; margin-bottom:4px;">{{ $user->name }}</h2>
             <p style="font-size:13px; color:#93c5fd; margin-bottom:6px;">{{ $user->email }}</p>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="profile-badges" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="display:inline-flex; align-items:center; padding:3px 10px; background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.3); border-radius:20px; font-size:11px; font-weight:700; color:#fbbf24; text-transform:uppercase; letter-spacing:0.05em;">
                     {{ $user->isAdmin() ? '⚡ Admin' : '👤 Karyawan' }}
                 </span>
@@ -142,7 +142,7 @@
                     @endif
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div class="resp-form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
                     <div>
                         <label class="form-label">Password Baru <span style="color:#ef4444;">*</span></label>
                         <input type="password" name="password" id="pwd_new" autocomplete="new-password"

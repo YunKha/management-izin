@@ -7,7 +7,7 @@
 <div style="display:flex; flex-direction:column; gap:24px;">
 
     <!-- ─── Stat Cards ─── -->
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+    <div class="resp-grid-4" style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
         <div class="stat-card">
             <div class="stat-icon-wrap" style="background:#eff6ff;">
                 <svg class="w-6 h-6" style="color:#2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -62,7 +62,7 @@
     </div>
 
     <!-- ─── Monthly Stats + Today's Leave ─── -->
-    <div style="display:grid; grid-template-columns:1fr 2fr; gap:16px;">
+    <div class="resp-grid-1-2" style="display:grid; grid-template-columns:1fr 2fr; gap:16px;">
 
         <!-- Monthly breakdown -->
         <div class="card">
@@ -207,13 +207,6 @@
 </div>
 
 <style>
-    @media (max-width: 900px) {
-        .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        .middle-grid { grid-template-columns: 1fr !important; }
-    }
-    @media (max-width: 500px) {
-        .stat-grid { grid-template-columns: 1fr !important; }
-    }
     @keyframes pulse {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.4; }

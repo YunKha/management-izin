@@ -433,11 +433,73 @@
             .topbar { padding: 0 16px; }
         }
 
+        /* Tablet */
+        @media (max-width: 900px) {
+            .resp-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .resp-grid-2 { grid-template-columns: 1fr !important; }
+            .resp-grid-3-2 { grid-template-columns: 1fr !important; }
+            .resp-grid-1-2 { grid-template-columns: 1fr !important; }
+            .resp-filter-grid { grid-template-columns: 1fr 1fr !important; }
+            .resp-form-grid { grid-template-columns: 1fr !important; }
+            .topbar-meta { display: none !important; }
+            .topbar-profile-name { display: none !important; }
+            .card-header { flex-wrap: wrap; gap: 10px; }
+            .stat-value { font-size: 22px; }
+            .welcome-banner { padding: 20px 18px !important; }
+            .welcome-banner h1 { font-size: 20px !important; }
+            .profile-header { flex-direction: column; text-align: center; padding: 24px 20px !important; }
+            .profile-header .profile-avatar { margin: 0 auto; }
+            .profile-header .profile-badges { justify-content: center; }
+        }
+
+        /* Small tablet / large phone */
+        @media (max-width: 600px) {
+            .resp-filter-grid { grid-template-columns: 1fr !important; }
+            .resp-grid-jenis { grid-template-columns: 1fr !important; }
+            .page-content { padding: 16px 12px; }
+            .topbar { height: 56px; }
+            .topbar-title { font-size: 15px; }
+            .card-body { padding: 16px; }
+            .card-header { padding: 14px 16px; }
+            .data-table thead th { padding: 10px 12px; font-size: 10px; }
+            .data-table tbody td { padding: 10px 12px; font-size: 12.5px; }
+            .btn { padding: 8px 14px; font-size: 12.5px; }
+            .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+            .stat-card { padding: 14px 16px; gap: 12px; }
+            .stat-icon-wrap { width: 40px; height: 40px; }
+            .stat-value { font-size: 20px; }
+            .stat-label { font-size: 11.5px; }
+            .badge { font-size: 11px; padding: 2px 8px; }
+            #flashMessages { padding: 0 12px !important; }
+            .status-banner { padding: 14px 16px !important; }
+            .status-banner-icon { width: 36px !important; height: 36px !important; }
+        }
+
+        /* Phone */
+        @media (max-width: 480px) {
+            .resp-grid-4 { grid-template-columns: 1fr !important; }
+            .resp-grid-detail { grid-template-columns: 1fr !important; }
+            .resp-grid-detail [style*="grid-column:span 2"],
+            .resp-grid-detail [style*="grid-column: span 2"] {
+                grid-column: span 1 !important;
+            }
+            .page-content { padding: 12px 10px; }
+            .topbar { padding: 0 12px; }
+            .welcome-banner { padding: 18px 16px !important; }
+            .welcome-banner h1 { font-size: 18px !important; }
+            .welcome-cta { width: 100%; justify-content: center; }
+            .submit-actions { flex-direction: column; }
+            .submit-actions .btn { width: 100%; justify-content: center; }
+        }
+
         @keyframes slideIn {
             from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .page-content > * { animation: slideIn 0.3s ease forwards; }
+
+        /* Utility: sr-only for screen readers */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
     </style>
 </head>
 <body>
@@ -590,14 +652,14 @@
             </div>
 
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="font-size:12px; color:var(--text-muted); font-weight:500;">
+                <div class="topbar-meta" style="font-size:12px; color:var(--text-muted); font-weight:500;">
                     {{ now()->translatedFormat('l, d F Y') }}
                 </div>
                 <a href="{{ route('profile.edit') }}" style="display:flex; align-items:center; gap:8px; padding:5px 12px 5px 6px; background:var(--surface); border:1px solid var(--border); border-radius:10px; text-decoration:none; transition:background 0.15s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='var(--surface)'">
                     <div style="width:28px; height:28px; border-radius:7px; background:linear-gradient(135deg,#1e4db7,#7c3aed); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff;">
                         {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                     </div>
-                    <span style="font-size:13px; font-weight:600; color:var(--text-primary); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <span class="topbar-profile-name" style="font-size:13px; font-weight:600; color:var(--text-primary); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                         {{ Auth::user()->name }}
                     </span>
                 </a>

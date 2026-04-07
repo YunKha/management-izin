@@ -56,7 +56,7 @@
             <span class="badge badge-{{ $leaveRequest->jenis }}">{{ $leaveRequest->jenis_label }}</span>
         </div>
         <div class="card-body">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div class="resp-grid-detail" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
                 <div>
                     <p style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:5px;">Tanggal Pengajuan</p>
                     <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->created_at->format('d F Y, H:i') }} WIB</p>

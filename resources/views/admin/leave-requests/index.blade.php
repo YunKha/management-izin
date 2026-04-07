@@ -24,7 +24,7 @@
         </div>
         <div class="card-body">
             <form action="{{ route('admin.leave-requests.index') }}" method="GET">
-                <div style="display:grid; grid-template-columns: 2fr repeat(3, 1fr) 1fr 1fr auto; gap:12px; align-items:end;">
+                <div class="resp-filter-grid" style="display:grid; grid-template-columns: 2fr repeat(3, 1fr) 1fr 1fr auto; gap:12px; align-items:end;">
 
                     <div>
                         <label class="form-label">Cari Karyawan</label>
@@ -182,12 +182,5 @@
     </div>
 </div>
 
-<style>
-@media (max-width: 900px) {
-    .filter-grid { grid-template-columns: 1fr 1fr !important; }
-}
-@media (max-width: 600px) {
-    .filter-grid { grid-template-columns: 1fr !important; }
-}
-</style>
+<!-- responsive handled by layout -->
 @endsection

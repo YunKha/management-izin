@@ -7,7 +7,7 @@
 <div style="display:flex; flex-direction:column; gap:24px;">
 
     <!-- ─── Welcome Banner ─── -->
-    <div style="background:linear-gradient(135deg, #0f1f3d 0%, #1e4db7 60%, #2563eb 100%); border-radius:16px; padding:28px 32px; position:relative; overflow:hidden;">
+    <div class="welcome-banner" style="background:linear-gradient(135deg, #0f1f3d 0%, #1e4db7 60%, #2563eb 100%); border-radius:16px; padding:28px 32px; position:relative; overflow:hidden;">
         <div style="position:absolute; top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.05);"></div>
         <div style="position:absolute; bottom:-60px; left:30%; width:250px; height:250px; border-radius:50%; background:rgba(245,158,11,0.08);"></div>
         <div style="position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
@@ -20,6 +20,7 @@
                 </p>
             </div>
             <a href="{{ route('karyawan.leave-requests.create') }}"
+               class="welcome-cta"
                style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; background:#fff; color:#1e4db7; border-radius:10px; font-size:14px; font-weight:700; text-decoration:none; transition:all 0.15s; flex-shrink:0;"
                onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgba(0,0,0,0.2)'"
                onmouseout="this.style.transform=''; this.style.boxShadow=''">
@@ -32,7 +33,7 @@
     </div>
 
     <!-- ─── Stats ─── -->
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+    <div class="resp-grid-4" style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
         <div class="stat-card">
             <div class="stat-icon-wrap" style="background:#eff6ff;">
                 <svg class="w-5 h-5" style="color:#2563eb;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +141,7 @@
     </div>
 
     <!-- ─── Tips/Info ─── -->
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+    <div class="resp-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
         <div style="padding:18px 20px; background:#eff6ff; border-radius:12px; border:1px solid #bfdbfe;">
             <div style="display:flex; align-items:flex-start; gap:12px;">
                 <div style="width:36px; height:36px; border-radius:9px; background:#dbeafe; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
@@ -172,12 +173,6 @@
 </div>
 
 <style>
-@media (max-width: 900px) {
-    .stat-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
-    .tips-grid { grid-template-columns: 1fr !important; }
-}
-@media (max-width: 480px) {
-    .stat-grid-4 { grid-template-columns: 1fr !important; }
-}
+/* karyawan dashboard - no additional responsive needed, layout handles it */
 </style>
 @endsection

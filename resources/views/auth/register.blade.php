@@ -59,7 +59,7 @@
             </div>
 
             <!-- Department & Position -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="label-text">Departemen <span class="text-red-500">*</span></label>
                     <select name="department_id" required
@@ -92,7 +92,7 @@
             </div>
 
             <!-- Password -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="label-text">Password <span class="text-red-500">*</span></label>
                     <input type="password" name="password" required autocomplete="new-password"

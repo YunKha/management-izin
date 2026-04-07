@@ -24,7 +24,7 @@
                 <span style="font-size:12px; color:var(--text-muted);">Data diisi otomatis</span>
             </div>
             <div class="card-body">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="resp-form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                     <div>
                         <label class="form-label">Nama Lengkap</label>
                         <input type="text" class="form-input" value="{{ Auth::user()->name }}" readonly style="background:#f8fafc; cursor:not-allowed; color:var(--text-muted);">
@@ -55,7 +55,7 @@
                 <!-- Jenis Pengajuan -->
                 <div>
                     <label class="form-label">Jenis Pengajuan <span style="color:#ef4444;">*</span></label>
-                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px;">
+                    <div class="resp-grid-jenis" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px;">
                         @foreach(['izin' => ['📋', 'Izin', '#dbeafe', '#1e40af', '#bfdbfe'], 'cuti' => ['🏖️', 'Cuti', '#ede9fe', '#5b21b6', '#ddd6fe'], 'sakit' => ['🏥', 'Sakit', '#fee2e2', '#991b1b', '#fecaca']] as $val => $cfg)
                         <label style="cursor:pointer; position:relative;">
                             <input type="radio" name="jenis" value="{{ $val }}" class="sr-only"
@@ -75,7 +75,7 @@
                 </div>
 
                 <!-- Tanggal -->
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                <div class="resp-form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
                     <div>
                         <label class="form-label">Tanggal Mulai <span style="color:#ef4444;">*</span></label>
                         <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}"
@@ -144,7 +144,7 @@
         </div>
 
         <!-- ─── Submit ─── -->
-        <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <div class="submit-actions" style="display:flex; gap:12px; justify-content:flex-end;">
             <a href="{{ route('karyawan.leave-requests.index') }}" class="btn btn-outline">
                 Batal
             </a>

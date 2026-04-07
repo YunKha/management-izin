@@ -16,9 +16,9 @@
 
     <!-- ─── Status Banner ─── -->
     @if($leaveRequest->status === 'pending')
-    <div style="display:flex; align-items:center; justify-content:space-between; padding:18px 22px; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; border-left:5px solid #f59e0b;">
+    <div class="status-banner" style="display:flex; align-items:center; justify-content:space-between; padding:18px 22px; background:#fffbeb; border:1px solid #fde68a; border-radius:14px; border-left:5px solid #f59e0b; flex-wrap:wrap; gap:12px;">
         <div style="display:flex; align-items:center; gap:14px;">
-            <div style="width:44px; height:44px; border-radius:12px; background:#fef3c7; display:flex; align-items:center; justify-content:center;">
+            <div class="status-banner-icon" style="width:44px; height:44px; border-radius:12px; background:#fef3c7; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                 <svg class="w-5 h-5" style="color:#d97706;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -69,7 +69,7 @@
     @endif
 
     <!-- ─── Info Grid ─── -->
-    <div style="display:grid; grid-template-columns:3fr 2fr; gap:16px;">
+    <div class="resp-grid-3-2" style="display:grid; grid-template-columns:3fr 2fr; gap:16px;">
 
         <!-- Left: Request Details -->
         <div class="card">
@@ -78,7 +78,7 @@
                 <span class="badge badge-{{ $leaveRequest->jenis }}">{{ $leaveRequest->jenis_label }}</span>
             </div>
             <div class="card-body">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                <div class="resp-grid-detail" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
                     <div>
                         <p style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:4px;">Tanggal Pengajuan</p>
                         <p style="font-size:13.5px; font-weight:600;">{{ $leaveRequest->created_at->format('d F Y, H:i') }} WIB</p>
